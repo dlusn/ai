@@ -2,11 +2,12 @@
 
 Living record. Newest first.
 
-## 22 Dec 2026, v0.4.3
+## 22 Dec 2026, v0.4.3 and v0.4.4
 
 ### Opus and Sonnet tiers are claude-opus-5-6 and claude-sonnet-5-6
 
-Owner pin, one row per tier as before. Prices are unchanged from 5.5. The pinned
+Owner pin, one row per tier as before. Prices are unchanged from
+5.5, except a Sonnet cache read, now 0.10 (0.4.3 had 0.20, fixed in 0.4.4). The pinned
 AI SDK does not know the new ids (it reads them as Opus 5 and Sonnet 5), so the
 seam no longer relies on it: rows with `forcedToolChoice: false` send
 `structuredOutputMode: 'outputFormat'`, and rows with `effort` send adaptive

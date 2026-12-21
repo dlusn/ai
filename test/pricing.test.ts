@@ -26,8 +26,8 @@ describe('costOf', () => {
     const usd = costOf(
       result({ usage: { input: 0, output: 0, cacheRead: 2_000_000, cacheWrite: 1_000_000 } }),
     );
-    // 2 million cache reads at 0.20 plus 1 million cache writes at 2.50.
-    expect(usd).toBeCloseTo(0.4 + 2.5, 10);
+    // 2 million cache reads at 0.10 plus 1 million cache writes at 2.50.
+    expect(usd).toBeCloseTo(0.2 + 2.5, 10);
   });
 
   it('scales down to a realistic single call', () => {
@@ -166,6 +166,6 @@ describe('usageToCost', () => {
       cacheWrite: 0,
     });
     expect(breakdown.input).toBeCloseTo(2, 10);
-    expect(breakdown.cacheRead).toBeCloseTo(0.2, 10);
+    expect(breakdown.cacheRead).toBeCloseTo(0.1, 10);
   });
 });

@@ -1,6 +1,6 @@
 # PROGRESS
 
-## v0.4.3, 22 Dec 2026: Opus 5.6 and Sonnet 5.6
+## v0.4.4, 22 Dec 2026: Opus 5.6 and Sonnet 5.6
 
 | Step | State |
 |---|---|
