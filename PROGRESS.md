@@ -1,5 +1,14 @@
 # PROGRESS
 
+## v0.5.0, 22 Dec 2026: Opus 5.6 and Sonnet 5.6
+
+| Step | State |
+|---|---|
+| Tier defaults and gateway Sonnet row on 5.6, Sonnet cache read 0.10 | done |
+| `@ai-sdk/anthropic` 2.0.118 | done, aged 24h on 22 Dec 20:45 UTC |
+| `completeObject` rejects on `schema_enforcement_failed` | done |
+| Re-vendor body and spotta, bump app and cmd, move 5.5 env pins | open |
+
 ## v0.4.2, 30 Sep 2026: effort low by default on 5.x
 
 | Step | State |

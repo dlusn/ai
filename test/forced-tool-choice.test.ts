@@ -43,16 +43,17 @@ async function sendAnthropic(model: string, toolChoice: NonNullable<Parameters<t
 }
 
 describe('forced tool_choice', () => {
-  it('downgrades { name } to auto plus a system line on claude-sonnet-5-5', async () => {
-    const sent = await sendAnthropic('claude-sonnet-5-5', { name: 'log_food' });
+  it('downgrades { name } to auto plus a system line on claude-sonnet-5-6', async () => {
+    const sent = await sendAnthropic('claude-sonnet-5-6', { name: 'log_food' });
     expect(sent.tool_choice).toEqual({ type: 'auto' });
     expect(JSON.stringify(sent.system)).toContain('Extract the food.');
     expect(JSON.stringify(sent.system)).toContain('Answer by calling the log_food tool.');
-    expect(sent.thinking).toBeUndefined();
+    // Never disabled: the SDK sends adaptive on 5.6, with the drop_block guard.
+    expect(sent.thinking).toEqual({ type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } });
   });
 
   it('downgrades required to auto plus a system line on opus and fable', async () => {
-    for (const model of ['claude-opus-5-5', 'claude-fable-5-1']) {
+    for (const model of ['claude-opus-5-6', 'claude-fable-5-1']) {
       const sent = await sendAnthropic(model, 'required');
       expect(sent.tool_choice).toEqual({ type: 'auto' });
       expect(JSON.stringify(sent.system)).toContain('Answer by calling one of the provided tools.');
@@ -61,7 +62,7 @@ describe('forced tool_choice', () => {
   });
 
   it('keeps auto and none unchanged, with no extra system line', async () => {
-    const sent = await sendAnthropic('claude-sonnet-5-5', 'auto');
+    const sent = await sendAnthropic('claude-sonnet-5-6', 'auto');
     expect(sent.tool_choice).toEqual({ type: 'auto' });
     expect(JSON.stringify(sent.system)).not.toContain('Answer by calling');
   });
@@ -78,7 +79,7 @@ describe('forced tool_choice', () => {
   });
 
   it('downgrades through the gateway too', async () => {
-    setEnv({ LLM_PROVIDER: 'gateway', AI_GATEWAY_API_KEY: 'gw', LLM_MODEL_EXTRACT: 'anthropic/claude-sonnet-5-5' });
+    setEnv({ LLM_PROVIDER: 'gateway', AI_GATEWAY_API_KEY: 'gw', LLM_MODEL_EXTRACT: 'anthropic/claude-sonnet-5-6' });
     const fake = fakeFetch(() =>
       jsonResponse({
         content: [{ type: 'tool-call', toolCallId: 'tu_1', toolName: 'log_food', input: '{"food":"oats"}' }],

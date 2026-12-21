@@ -2,6 +2,22 @@
 
 Living record. Newest first.
 
+## 22 Dec 2026, v0.5.0
+
+### Opus and Sonnet tiers move to 5.6
+
+Owner ask, 21 Dec 2026. The latest-ids rule holds: `claude-opus-5-6` and
+`claude-sonnet-5-6` replace the 5.5 rows. Opus prices are unchanged. The Sonnet
+cache read is 0.10, not 0.20: the page lists 0.10 for Sonnet 5.5 too, so cached
+Sonnet reads were over billed until now. A consumer that pins a 5.5 id in env
+must move the pin in the same deploy, because an id with no row loses its price
+and its forced tool_choice downgrade.
+
+`@ai-sdk/anthropic` 2.0.118 is the first 2.x release that knows the 5.6 ids. It
+sends structured output as a native JSON schema, sets `drop_block` for replayed
+thinking, and reports `schema_enforcement_failed`, which `completeObject`
+surfaces as an `LlmError`.
+
 ## 30 Sep 2026, v0.4.2
 
 ### A caller that did not ask for thinking gets effort low

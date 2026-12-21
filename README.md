@@ -34,7 +34,7 @@ Add the package and its dependencies to the function's `deno.json` imports:
     "@dlusn/ai/stub": "https://raw.githubusercontent.com/dlusn/ai/<sha>/src/stub.ts",
     "@dlusn/ai/pricing": "https://raw.githubusercontent.com/dlusn/ai/<sha>/src/pricing.ts",
     "ai": "npm:ai@5.0.265",
-    "@ai-sdk/anthropic": "npm:@ai-sdk/anthropic@2.0.105",
+    "@ai-sdk/anthropic": "npm:@ai-sdk/anthropic@2.0.118",
     "@ai-sdk/openai": "npm:@ai-sdk/openai@2.0.129",
     "@ai-sdk/google": "npm:@ai-sdk/google@2.0.99",
     "@ai-sdk/gateway": "npm:@ai-sdk/gateway@2.0.157"
@@ -131,15 +131,15 @@ followed by `|baseURL`:
 LLM_MODELS_EXTRACT="openai-compatible/Qwen/Qwen3.6-27B|http://rig.local:8000/v1,openai-compatible/Qwen/Qwen3.6-27B|https://api.deepinfra.com/v1/openai"
 
 # The broker first, anthropic direct behind it.
-LLM_MODELS_DRAFT="gateway/anthropic/claude-sonnet-5-5,anthropic/claude-sonnet-5-5"
+LLM_MODELS_DRAFT="gateway/anthropic/claude-sonnet-5-6,anthropic/claude-sonnet-5-6"
 
 # The two entry form, unchanged from v0.1.
-LLM_MODEL_CHAT=claude-opus-5-5
-LLM_FALLBACK_CHAT=claude-sonnet-5-5
+LLM_MODEL_CHAT=claude-opus-5-6
+LLM_FALLBACK_CHAT=claude-sonnet-5-6
 ```
 
 The first slash splits the provider off, so a gateway id keeps its own slash:
-`gateway/anthropic/claude-sonnet-5-5`. `LLM_MODEL_<ROLE>` and
+`gateway/anthropic/claude-sonnet-5-6`. `LLM_MODEL_<ROLE>` and
 `LLM_FALLBACK_<ROLE>` never read a provider prefix, so the same string means
 one thing there and one thing in a chain entry.
 
@@ -176,7 +176,7 @@ Every hop and every breaker transition emits one structured line:
 | `vercel-gateway` (`gateway`) | `AI_GATEWAY_API_KEY` | required, `vendor/model` | per vendor | no | per vendor | per vendor |
 | `stub` | none | tier defaults | n/a | n/a | n/a | n/a |
 
-Anthropic 5.x rows (Fable 5.1, Opus 5.5, Sonnet 5.5) think by default and the
+Anthropic 5.x rows (Fable 5.1, Opus 5.6, Sonnet 5.6) think by default and the
 thinking tokens eat `maxTokens`, so a request that does not set `thinking` is
 sent `effort: 'low'`. Set `thinking` to keep the vendor default, or pass
 `effort` (`low` to `max`) to choose. Haiku 4.5 and other vendors get no effort field.

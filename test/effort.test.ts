@@ -44,9 +44,9 @@ async function sent(model: string, extra: Partial<Parameters<typeof complete>[0]
 }
 
 describe.each([
-  ['direct', 'claude-sonnet-5-5', false],
-  ['gateway', 'anthropic/claude-sonnet-5-5', true],
-])('effort default on %s sonnet-5-5', (_name, model, gateway) => {
+  ['direct', 'claude-sonnet-5-6', false],
+  ['gateway', 'anthropic/claude-sonnet-5-6', true],
+])('effort default on %s sonnet-5-6', (_name, model, gateway) => {
   const effortOf = (body: any) => (gateway ? body.providerOptions?.anthropic?.effort : body.output_config?.effort);
 
   it('sends low when thinking is not asked for', async () => {

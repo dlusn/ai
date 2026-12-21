@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { completeObject, stream } from '../src/index.ts';
+import { LlmError, completeObject, stream } from '../src/index.ts';
 import { resetStub, setStubFixtures, stubCalls } from '../src/stub.ts';
 import { clearEnv, setEnv } from './env.ts';
 import { RECORDED_TEXT, fakeFetch, jsonResponse } from './recorded.ts';
@@ -120,6 +120,27 @@ describe('completeObject through every adapter', () => {
 });
 
 describe('completeObject', () => {
+  it('rejects when 5.6 stops on schema_enforcement_failed, never a partial object', async () => {
+    setEnv({ LLM_PROVIDER: 'anthropic', LLM_API_KEY: 'k', LLM_MODEL_EXTRACT: 'claude-sonnet-5-6' });
+    const fake = fakeFetch(() =>
+      jsonResponse({
+        id: 'msg_schema_failed',
+        type: 'message',
+        role: 'assistant',
+        model: 'claude-sonnet-5-6',
+        content: [{ type: 'text', text: '{"food":"oats"' }],
+        stop_reason: 'schema_enforcement_failed',
+        usage: { input_tokens: 90, output_tokens: 12 },
+      }),
+    );
+    restore = fake.restore;
+
+    await expect(completeObject(REQUEST, SCHEMA)).rejects.toBeInstanceOf(LlmError);
+    const sent = JSON.parse(fake.calls[0]?.body ?? '{}');
+    expect(sent.output_config?.format?.type).toBe('json_schema');
+    expect(sent.tool_choice?.type).not.toBe('tool');
+  });
+
   it('parses the object out of a recorded vendor reply', async () => {
     setEnv({ LLM_PROVIDER: 'anthropic', LLM_API_KEY: 'k' });
     const fake = fakeFetch(() =>
