@@ -2,6 +2,18 @@
 
 Living record. Newest first.
 
+## 22 Dec 2026, v0.4.3
+
+### Opus and Sonnet tiers are claude-opus-5-6 and claude-sonnet-5-6
+
+Owner pin, one row per tier as before. Prices are unchanged from 5.5. The pinned
+AI SDK does not know the new ids (it reads them as Opus 5 and Sonnet 5), so the
+seam no longer relies on it: rows with `forcedToolChoice: false` send
+`structuredOutputMode: 'outputFormat'`, and rows with `effort` send adaptive
+thinking, never a budget. Either old shape is a 400 on 5.6. A reply that stops on
+`schema_enforcement_failed` makes `completeObject` throw. Opus 5.6 needs 30-day
+data retention on the account.
+
 ## 30 Sep 2026, v0.4.2
 
 ### A caller that did not ask for thinking gets effort low

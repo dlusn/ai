@@ -256,7 +256,7 @@ export function forcedToolLine(choice: LlmRequest['toolChoice'], forced = true):
 export function toProviderOptions(
   provider: LlmProvider,
   req: LlmRequest,
-  supports: { caching: boolean; thinking: boolean; effort?: boolean },
+  supports: { caching: boolean; thinking: boolean; effort?: boolean; forcedToolChoice?: boolean },
   modelId = '',
 ): Record<string, Record<string, JSONValue>> | undefined {
   const thinkingBudget = typeof req.thinking === 'object' ? req.thinking.budgetTokens : undefined;
@@ -275,9 +275,15 @@ export function toProviderOptions(
     const options: Record<string, JSONValue> = {};
     if (supports.caching && req.cache) options.cacheControl = { type: 'ephemeral' };
     if (supports.thinking && wantsThinking) {
-      options.thinking = { type: 'enabled', ...(thinkingBudget ? { budgetTokens: thinkingBudget } : {}) };
+      // A thinking budget is a 400 on the 5.x models, adaptive is the only on mode.
+      options.thinking = supports.effort
+        ? { type: 'adaptive' }
+        : { type: 'enabled', ...(thinkingBudget ? { budgetTokens: thinkingBudget } : {}) };
     }
-    // 5.x models think by default at effort high and thinking tokens eat
+    // The AI SDK answers a structured request with a forced tool call unless it
+    // recognises the model id. That is a 400 here, so name the mode ourselves.
+    if (req.json && supports.forcedToolChoice === false) options.structuredOutputMode = 'outputFormat';
+    // 5.x models think by default and thinking tokens eat
     // max_tokens. `thinking: disabled` is a 400 there, so the dial is effort.
     if (supports.thinking && supports.effort) {
       const effort = req.effort ?? (wantsThinking ? undefined : 'low');

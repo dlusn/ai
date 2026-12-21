@@ -1,5 +1,13 @@
 # PROGRESS
 
+## v0.4.3, 22 Dec 2026: Opus 5.6 and Sonnet 5.6
+
+| Step | State |
+|---|---|
+| registry rows and tier defaults on `claude-opus-5-6` and `claude-sonnet-5-6`, no 5.5 rows left | done |
+| adaptive thinking and `outputFormat` sent by the seam for 5.x rows, tests in `test/effort.test.ts` | done |
+| live call against the vendor on both ids | open, no key on the build machine |
+
 ## v0.4.2, 30 Sep 2026: effort low by default on 5.x
 
 | Step | State |

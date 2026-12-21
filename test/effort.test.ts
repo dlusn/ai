@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { complete } from '../src/index.ts';
+import { complete, completeObject } from '../src/index.ts';
 import { clearEnv, setEnv } from './env.ts';
 import { fakeFetch, jsonResponse } from './recorded.ts';
 
@@ -44,9 +44,9 @@ async function sent(model: string, extra: Partial<Parameters<typeof complete>[0]
 }
 
 describe.each([
-  ['direct', 'claude-sonnet-5-5', false],
-  ['gateway', 'anthropic/claude-sonnet-5-5', true],
-])('effort default on %s sonnet-5-5', (_name, model, gateway) => {
+  ['direct', 'claude-sonnet-5-6', false],
+  ['gateway', 'anthropic/claude-sonnet-5-6', true],
+])('effort default on %s sonnet-5-6', (_name, model, gateway) => {
   const effortOf = (body: any) => (gateway ? body.providerOptions?.anthropic?.effort : body.output_config?.effort);
 
   it('sends low when thinking is not asked for', async () => {
@@ -67,6 +67,33 @@ describe.each([
   it('lets an explicit effort win', async () => {
     expect(effortOf(await sent(model, { effort: 'high' }, gateway))).toBe('high');
     expect(effortOf(await sent(model, { thinking: true, effort: 'max' }, gateway))).toBe('max');
+  });
+});
+
+describe.each(['claude-opus-5-6', 'claude-sonnet-5-6'])('%s request shape', (model) => {
+  it('asks for adaptive thinking, never a budget', async () => {
+    const body = await sent(model, { thinking: { budgetTokens: 4_000 } });
+    expect(body.thinking).toEqual({ type: 'adaptive' });
+  });
+
+  it('sends a structured request as a format, never as a forced tool', async () => {
+    setEnv({ LLM_PROVIDER: 'anthropic', LLM_API_KEY: 'k', LLM_MODEL_CHAT: model });
+    const fake = fakeFetch(() => jsonResponse({ ...REPLY, content: [{ type: 'text', text: '{"a":"b"}' }] }));
+    restore = fake.restore;
+    const schema = { type: 'object', properties: { a: { type: 'string' } }, required: ['a'], additionalProperties: false };
+    expect((await completeObject(REQUEST, schema)).object).toEqual({ a: 'b' });
+    const body = JSON.parse(fake.calls[0]?.body ?? '{}');
+    expect(body.output_config.format.type).toBe('json_schema');
+    expect(body.tool_choice).toBeUndefined();
+  });
+
+  it('rejects a structured reply that stopped on schema_enforcement_failed', async () => {
+    setEnv({ LLM_PROVIDER: 'anthropic', LLM_API_KEY: 'k', LLM_MODEL_CHAT: model });
+    const fake = fakeFetch(() =>
+      jsonResponse({ ...REPLY, content: [{ type: 'text', text: '{"a":"b"}' }], stop_reason: 'schema_enforcement_failed' }),
+    );
+    restore = fake.restore;
+    await expect(completeObject(REQUEST, { type: 'object' })).rejects.toThrow();
   });
 });
 

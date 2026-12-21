@@ -13,9 +13,9 @@ describe('resolve matrix', () => {
       provider: 'anthropic',
       env: { LLM_PROVIDER: 'anthropic', LLM_API_KEY: 'k' },
       expect: {
-        chat: 'claude-opus-5-5',
-        draft: 'claude-sonnet-5-5',
-        vision: 'claude-sonnet-5-5',
+        chat: 'claude-opus-5-6',
+        draft: 'claude-sonnet-5-6',
+        vision: 'claude-sonnet-5-6',
         extract: 'claude-haiku-4-5',
         triage: 'claude-haiku-4-5',
       },
@@ -140,17 +140,17 @@ describe('registry rows', () => {
     expect(ROWS.filter((row) => row.provider === 'anthropic').map((row) => row.model).sort()).toEqual([
       'claude-fable-5-1',
       'claude-haiku-4-5',
-      'claude-opus-5-5',
-      'claude-sonnet-5-5',
+      'claude-opus-5-6',
+      'claude-sonnet-5-6',
     ]);
   });
 
   it('marks the 5.x anthropic rows as refusing a forced tool_choice', () => {
     for (const [provider, model] of [
       ['anthropic', 'claude-fable-5-1'],
-      ['anthropic', 'claude-opus-5-5'],
-      ['anthropic', 'claude-sonnet-5-5'],
-      ['gateway', 'anthropic/claude-sonnet-5-5'],
+      ['anthropic', 'claude-opus-5-6'],
+      ['anthropic', 'claude-sonnet-5-6'],
+      ['gateway', 'anthropic/claude-sonnet-5-6'],
     ] as const) {
       expect(rowFor(provider, model)?.capabilities.forcedToolChoice).toBe(false);
     }
@@ -158,7 +158,7 @@ describe('registry rows', () => {
   });
 
   it('looks a row up by provider and model', () => {
-    expect(rowFor('anthropic', 'claude-sonnet-5-5')?.capabilities.caching).toBe(true);
+    expect(rowFor('anthropic', 'claude-sonnet-5-6')?.capabilities.caching).toBe(true);
     expect(rowFor('anthropic', 'not-a-model')).toBeUndefined();
     expect(rowFor('nowhere', 'anything')).toBeUndefined();
   });

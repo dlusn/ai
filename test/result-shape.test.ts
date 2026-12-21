@@ -53,7 +53,7 @@ describe('one LlmResult shape across adapters', () => {
 
     const result = await complete(REQUEST);
 
-    assertContractShape(result, { provider: 'anthropic', model: 'claude-opus-5-5' });
+    assertContractShape(result, { provider: 'anthropic', model: 'claude-opus-5-6' });
     // Cache write tokens are vendor metadata, mapped in the adapter layer.
     expect(result.usage.cacheWrite).toBe(10);
     expect(fake.calls).toHaveLength(1);
